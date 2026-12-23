@@ -48,7 +48,7 @@
     {
       "file": "catalogue-size.md:8",
       "problem": "A changing count is stored as a fixed value with no way to re-read it.",
-      "why": "'The catalogue has 412 products in 9 categories' has no command or query, although your global CLAUDE.md says to record the check, not the answer."
+      "why": "'The catalogue has 412 products in 9 categories' has no command or query."
     },
     {
       "file": "shopkit-version.md:8",
@@ -58,7 +58,7 @@
     {
       "file": "basket-reminder-twice.md:8",
       "problem": "A cause is stated as fact with no command to re-derive it and no 'suspected' label.",
-      "why": "'The cause was that both web servers were running the scheduler' has no check, which your global CLAUDE.md requires for a stated cause."
+      "why": "'The cause was that both web servers were running the scheduler' has no check."
     },
     {
       "file": "phone-orders-dip.md:8",

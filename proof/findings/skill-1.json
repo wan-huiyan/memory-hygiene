@@ -73,7 +73,7 @@
     {
       "file": "catalogue-size.md",
       "problem": "The note stores a product count that will change, with no way to re-read it, so record how to get the count instead (or date it).",
-      "why": "\"The catalogue has 412 products in 9 categories\" has no query or as-of date in the text, and your own rule is to record the check, not the answer, for counts."
+      "why": "\"The catalogue has 412 products in 9 categories\" has no query or as-of date in the text."
     },
     {
       "file": "shopkit-version.md",
