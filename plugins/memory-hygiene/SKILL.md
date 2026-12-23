@@ -17,7 +17,7 @@ v3.2 adds **in-repo `MEMORY.md` detection** (§1a2) — the A/B counterfactual h
 
 v3.1 added **feedback lifecycle detection** (§1c2) — classifying each `feedback_*.md` file as Incorporated / Pending / Dormant / Superseded based on whether its rule has been promoted to axioms/lessons/templates — and emits a `feedback_incorporation_rate` metric for downstream consumers like `ecosystem-audit`.
 
-v3.0 added phase template management, three-category axiom classification (Universal/Role/Phase), capacity ceiling enforcement, agency-aware staleness detection, and path-scoped rule auditing. Backed by research from cognitive science (Cowan 2001), LLM research (Liu et al. 2024 TACL, EMNLP 2025, Chroma Context Rot 2025), KM theory (Markus 2001), and SRE practice (Google SRE post-mortem framework). Full sources in `~/Documents/memory_hygiene_guide.md`.
+v3.0 added phase template management, three-category axiom classification (Universal/Role/Phase), capacity ceiling enforcement, agency-aware staleness detection, and path-scoped rule auditing. Backed by research from cognitive science (Cowan 2001), LLM research (Liu et al. 2024 TACL, EMNLP 2025, Chroma Context Rot 2025), KM theory (Markus 2001), and SRE practice (Google SRE post-mortem framework). Full sources: https://github.com/wan-huiyan/memory-hygiene/blob/main/docs/research-best-practices.md
 
 ## Why this matters
 

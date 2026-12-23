@@ -1,7 +1,9 @@
 # memory-hygiene
 [![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/memory-hygiene)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/commits)
 
-Audit and optimize Claude Code's persistent memory system — axioms, phase templates, MEMORY.md, lessons, memory files, and ADRs — using a research-backed tiered architecture with promotion/demotion lifecycle and agency-aware staleness detection. **v3.4** fixes the cross-plugin lookup of `session-handoff`'s `label_audit.py`, which silently found nothing on a plugin install. **v3.3** added a label-table integrity audit and a peer workflow for auditing a project's `docs/` directory against a canonical 7-bucket taxonomy.
+Audit and optimize Claude Code's persistent memory system — axioms, phase templates, MEMORY.md, lessons, memory files, and ADRs — using a research-backed tiered architecture with promotion/demotion lifecycle and agency-aware staleness detection.
+
+This repo is the home of `memory-hygiene`. Changes are made here first.
 
 ## The Problem
 
@@ -26,6 +28,8 @@ v3.0 adds **phase templates** (`~/.claude/templates/phase_*.md`) — reusable ru
 Without regular maintenance, the system also accumulates: duplicate lesson numbers, orphaned memory files, stale references to renamed code, ADR numbering conflicts, and lessons that should be promoted to axioms but remain buried in archives.
 
 ## Quick Start
+
+This is an illustration of the flow, not a recorded run.
 
 ```
 You: my lessons file is 1400 lines and critical rules keep getting ignored
@@ -55,7 +59,7 @@ Claude: [Reads axioms.md, CLAUDE.md, MEMORY.md, lessons, topic files, ADRs]
         - Global lessons: 5 number collisions
 
         ### Recommendations
-        - Create axioms.md with 15-20 behavioral overrides from lessons.md
+        - Create axioms.md with up to 12 behavioral overrides from lessons.md
         - Update CLAUDE.md checklist: load axioms.md, grep lessons.md
         - Merge 5 lesson pairs, suffix 5 number collisions
 
@@ -64,39 +68,43 @@ Claude: [Reads axioms.md, CLAUDE.md, MEMORY.md, lessons, topic files, ADRs]
 You: yes, go ahead
 
 Claude: [Creates axioms.md, updates CLAUDE.md, fixes duplicates, verifies]
-        Done. axioms.md: 52 lines (18 behavioral overrides). CLAUDE.md: updated
+        Done. axioms.md: 52 lines (12 behavioral overrides). CLAUDE.md: updated
         to grep-not-read strategy. No duplicate lesson numbers remain.
 ```
 
 ## Installation
 
-**Claude Code:**
-```bash
-# Plugin install (recommended)
-/plugin marketplace add wan-huiyan/memory-hygiene
-/plugin install memory-hygiene@wan-huiyan-memory-hygiene
+**Claude Code plugin (recommended).** Run the two commands one at a time:
 
-# Git clone (always works)
-git clone https://github.com/wan-huiyan/memory-hygiene.git ~/.claude/skills/memory-hygiene
+```
+/plugin marketplace add wan-huiyan/memory-hygiene
+```
+
+```
+/plugin install memory-hygiene@wan-huiyan-memory-hygiene
+```
+
+**Or copy the skill by hand:**
+
+```bash
+git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory-hygiene
+mkdir -p ~/.claude/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/.claude/skills/memory-hygiene
 ```
 
 **Cursor (2.4+):**
+
 ```bash
 # Per-project rule (most reliable)
 mkdir -p .cursor/rules
 # Copy SKILL.md content into .cursor/rules/memory-hygiene.mdc with alwaysApply: true
 
 # Manual global install
-git clone https://github.com/wan-huiyan/memory-hygiene.git ~/.cursor/skills/memory-hygiene
+git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory-hygiene
+mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/.cursor/skills/memory-hygiene
 ```
 
-> **Also available bundled:** `memory-hygiene` is included in the
-> [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene)
-> marketplace alongside [`ecosystem-audit`](https://github.com/wan-huiyan/claude-ecosystem-hygiene/tree/main/plugins/ecosystem-audit)
-> (full-coverage ecosystem audit) and
-> [`skill-trigger-eval-subprocess-blindness`](https://github.com/wan-huiyan/claude-ecosystem-hygiene/tree/main/plugins/skill-trigger-eval-subprocess-blindness)
-> (skill-creator diagnostic). This repo remains the canonical source —
-> installing from either location gives you the same skill.
+> The [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene)
+> marketplace also lists `memory-hygiene`.
 
 ## What You Get
 
@@ -198,7 +206,7 @@ cp ~/.claude/templates/phase_*.md new-project/.claude/rules/
 
 ## Comparison
 
-| | Without skill | With memory-hygiene v3.4 |
+| | Without skill | With memory-hygiene |
 |---|---|---|
 | Critical lessons ignored | Buried at line 617 of 1400-line file | Promoted to axioms (≤12, always loaded) or phase templates (auto on file match) |
 | Phase-specific rules | Either always loaded (wastes attention) or demoted (gets missed) | Auto-activate via `.claude/rules/` path globs — zero attention cost when irrelevant |
@@ -280,6 +288,8 @@ See [docs/research-best-practices.md](docs/research-best-practices.md) for the f
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.5.1 | 2026-12-23 | README fixes: the example no longer proposes more than 12 axioms, and the copy-install lines now put `SKILL.md` where Claude Code looks for it. `SKILL.md` points at the research notes in this repo |
+| 3.5.0 | 2026-08-07 | Mechanism-claim integrity (§1k): flags incident memories that state a cause with no way to check it again |
 | 3.4.0 | 2026-08-06 | Fixed the cross-plugin script lookup in §1i — `label_audit.py` was reached through the `~/.claude/skills/session-handoff/` root alone, which does not exist on a plugin install, so the label-table check silently did nothing while the audit still read clean. It now resolves across `$CLAUDE_PLUGIN_ROOT`, `~/.claude/skills/`, and the plugin cache (version-ranked), and a miss is reported as a skipped check naming every path tried instead of a bare "not installed" |
 | 3.3.0 | 2026-05-15 | Label-table integrity audit (§1i) — catches fabricated code→label tables in `lessons.md` / `feedback_*.md` / `reference_*.md`; project `docs/` taxonomy audit & migration (§1j) — 7-bucket canonical taxonomy defined here as source-of-truth, with review-first `git mv` migration branch |
 | 3.2.0 | 2026-05-15 | In-repo `MEMORY.md` tier detection (§1a2) — scans both auto-memory and in-repo `MEMORY.md` (project root or `docs/`), reported as separate T1 / T1-repo tiers in the audit |
