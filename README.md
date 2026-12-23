@@ -231,7 +231,7 @@ The skill did no better than a plain request on this folder. The five causes are
 
 This is one run each, on made-up material. All three runs also had the tester's own standing instructions loaded, which already ask for a way to re-check any stated cause. So this does not show how a plain request does without such a rule.
 
-The notes, the answer key, all findings and the score are in [`proof/`](proof/). `python3 proof/validate.py` checks that the key still matches the notes.
+The notes, the answer key, all findings and the score are in [`proof/`](proof/). `python3 proof/validate.py` checks that the key still matches the notes. Three findings also quoted the tester's own private instructions; those words were taken out on 23 December 2026, and nothing else in the findings was changed.
 
 ## Limitations
 
