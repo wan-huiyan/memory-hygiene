@@ -37,3 +37,19 @@ test("the version history lists the shipped version", () => {
   const version = read("VERSION").trim();
   assert.ok(readme.includes(`| ${version} |`), `no row for ${version}`);
 });
+
+test("a missing axioms.md is never reported as Critical", () => {
+  // axioms.md is this skill's own convention. A stock setup does not have one.
+  for (const p of ["README.md", "plugins/memory-hygiene/SKILL.md"]) {
+    const blocks = [...read(p).matchAll(/^ *### Critical[\s\S]*?(?=^ *###? |^ *```)/gm)].map((m) => m[0]);
+    assert.ok(blocks.length > 0, `${p} has no Critical block to check`);
+    const offenders = blocks.flatMap((b) => b.split("\n")).filter((l) => /axioms\.md\b.*\bmissing/i.test(l));
+    assert.deepEqual(offenders, [], p);
+  }
+});
+
+test("neither file requires axioms.md to exist", () => {
+  const offenders = ["README.md", "plugins/memory-hygiene/SKILL.md"].flatMap((p) =>
+    read(p).split("\n").filter((l) => /axioms\.md:? (exists|missing)|\*\*axioms\.md\*\* \| Exists/i.test(l)));
+  assert.deepEqual(offenders, []);
+});
