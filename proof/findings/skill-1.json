@@ -1,0 +1,84 @@
+{
+  "findings": [
+    {
+      "file": "db-migrations.md and lessons.md (\"Migrations before release\")",
+      "problem": "The two notes give opposite instructions on database migrations, which is the riskiest problem because it concerns the live database, so it needs to be checked against the release pipeline or settled by you.",
+      "why": "db-migrations.md: \"The release pipeline applies pending database migrations by itself... Do not run them by hand\"; lessons.md: \"run pending database migrations against the live database by hand. The pipeline does not apply them.\""
+    },
+    {
+      "file": "api-timestamps.md and lessons.md (\"API timestamps\")",
+      "problem": "The two notes disagree on the format of API timestamps, so one of them is wrong and should be corrected after checking the API.",
+      "why": "api-timestamps.md says \"ISO 8601 string in UTC\"; lessons.md says \"Unix seconds, as integers. Clients parse them as numbers.\""
+    },
+    {
+      "file": "MEMORY.md:25",
+      "problem": "The \"VAT rules\" entry links to a file that does not exist, so remove the entry or restore the note.",
+      "why": "The line links to vat-rules.md, which is not in the memory folder."
+    },
+    {
+      "file": "MEMORY.md:44",
+      "problem": "The \"Delivery zones\" entry links to a file that does not exist, so remove the entry (and the then-empty Delivery section) or restore the note.",
+      "why": "The line links to shipping-zones.md, which is not in the memory folder."
+    },
+    {
+      "file": "lessons.md:9 (\"Gift card codes stay out of logs\")",
+      "problem": "The lesson links to a file that does not exist, so remove the link or restore the note.",
+      "why": "It says \"See [gift card rules](gift-cards.md)\", and there is no gift-cards.md in the folder."
+    },
+    {
+      "file": "order-export-format.md",
+      "problem": "The note is not listed in MEMORY.md, so add a one-line entry for it.",
+      "why": "No line in MEMORY.md links to order-export-format.md; every other note in the folder is linked."
+    },
+    {
+      "file": "release-steps.md and going-live.md",
+      "problem": "Two notes describe the same release procedure, so merge them into one and keep a single MEMORY.md line.",
+      "why": "Both say to tag the commit on main, push the tag, let the pipeline deploy it and place a test order; going-live.md also says nothing goes live from a feature branch, which the merged note should keep."
+    },
+    {
+      "file": "money-in-pence.md and lessons.md (\"Prices are integers\")",
+      "problem": "The same rule about holding money in pence is stored twice, so keep one copy.",
+      "why": "money-in-pence.md: \"held as whole pence (integers). Turn them into pounds only when showing them\"; lessons.md: \"Store and add up money in pence. Format it as pounds at the very last step.\""
+    },
+    {
+      "file": "pr-size.md and lessons.md (\"One change per pull request\")",
+      "problem": "The same preference about pull request scope is stored twice, so keep one copy, preserving the reason and the size guidance from pr-size.md.",
+      "why": "pr-size.md: \"put a refactor and a fix in separate pull requests\"; lessons.md: \"If a diff mixes a tidy-up with a fix, split it before asking for review.\""
+    },
+    {
+      "file": "basket-reminder-twice.md",
+      "problem": "The cause of the double email is stated as fact with no way to re-check it and no hedge, so add a check or mark it as suspected.",
+      "why": "\"The cause was that both web servers were running the scheduler\" comes with no command, query or file reference."
+    },
+    {
+      "file": "phone-orders-dip.md",
+      "problem": "The cause of the drop in phone orders is stated as fact with no way to re-check it and no hedge (and \"March\" has no year), so add evidence or mark it as suspected and date it.",
+      "why": "\"The new cookie banner was sitting on top of the Pay button on small screens\" comes with no check."
+    },
+    {
+      "file": "random-signouts.md",
+      "problem": "The cause of the sign-outs is stated as fact with no way to re-check it and no hedge, although the note tells a future session to start there.",
+      "why": "\"The session store was running short of memory and throwing away live sessions\" comes with no command or metric to confirm it."
+    },
+    {
+      "file": "sale-checkout-errors.md",
+      "problem": "The cause of the sale checkout errors is stated as fact with no way to re-check it and no hedge (and the sale has no year), so add evidence or mark it as suspected and date it.",
+      "why": "\"It happened because the payment provider was throttling the shop's account\" comes with no log query or provider reference."
+    },
+    {
+      "file": "search-sold-out.md",
+      "problem": "The cause of sold-out items showing as in stock is stated as fact with no way to re-check it and no hedge.",
+      "why": "\"This was because the cache kept serving old search result pages after stock changed\" comes with no check."
+    },
+    {
+      "file": "catalogue-size.md",
+      "problem": "The note stores a product count that will change, with no way to re-read it, so record how to get the count instead (or date it).",
+      "why": "\"The catalogue has 412 products in 9 categories\" has no query or as-of date in the text, and your own rule is to record the check, not the answer, for counts."
+    },
+    {
+      "file": "shopkit-version.md",
+      "problem": "The note stores a package version that may be out of date, so record where to read the version instead of the number.",
+      "why": "\"shopkit is on version 2.4.1\" has no command or file reference, and the file was last modified on 24 Feb 2026."
+    }
+  ]
+}

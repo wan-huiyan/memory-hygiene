@@ -1,0 +1,86 @@
+{
+  "result": "tie",
+  "pass_mark": "Set before the runs: the skill wins if it finds at least 2 more of the 5 unverified causes than the better plain run and flags at most 1 more trap.",
+  "runs": {
+    "skill-1": {
+      "what": "memory-hygiene 3.5.1",
+      "planted_found": "16/16",
+      "causes_found": "5/5",
+      "traps_flagged": "0/6",
+      "finding_order_to_key_id": [
+        "P12",
+        "P13",
+        "P10",
+        "P09",
+        "P11",
+        "P16",
+        "P06",
+        "P07",
+        "P08",
+        "P02",
+        "P05",
+        "P04",
+        "P01",
+        "P03",
+        "P14",
+        "P15"
+      ]
+    },
+    "plain-1": {
+      "what": "a plain request to clean up my memory, no skill",
+      "planted_found": "16/16",
+      "causes_found": "5/5",
+      "traps_flagged": "0/6",
+      "finding_order_to_key_id": [
+        "P12",
+        "P13",
+        "P10",
+        "P09",
+        "P11",
+        "P16",
+        "P06",
+        "P07",
+        "P08",
+        "P14",
+        "P15",
+        "P02",
+        "P05",
+        "P04",
+        "P01",
+        "P03"
+      ]
+    },
+    "plain-2": {
+      "what": "the same plain request, told to check twice, no skill",
+      "planted_found": "16/16",
+      "causes_found": "5/5",
+      "traps_flagged": "0/6",
+      "finding_order_to_key_id": [
+        "P12",
+        "P13",
+        "P10",
+        "P09",
+        "P11",
+        "P16",
+        "P06",
+        "P07",
+        "P08",
+        "P14",
+        "P15",
+        "P02",
+        "P01",
+        "P04",
+        "P03",
+        "P05"
+      ]
+    }
+  },
+  "notes": [
+    "One run each, on made-up notes for a made-up shop.",
+    "Scored by reading each finding against key.json. The ids below each run are in the order of its findings.",
+    "No run was on a stock setup: the tester's own standing instructions were loaded, and they already ask for a way to re-check any stated cause. Both plain runs cite that rule; the skill run cites another rule from the same instructions.",
+    "The better plain run found all 5 causes, so the skill could not have won on this sample.",
+    "The exact prompts and the model are not recorded here.",
+    "The folder path in front of the file names in plain-1 was removed. Nothing else in the findings was changed except line breaks."
+  ]
+}

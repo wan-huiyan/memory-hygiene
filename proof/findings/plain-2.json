@@ -1,0 +1,84 @@
+{
+  "findings": [
+    {
+      "file": "db-migrations.md line 8 vs lessons.md lines 23-24 (Migrations before release)",
+      "problem": "The two notes give opposite instructions for migrations on the live database, so one must be corrected after checking the release pipeline.",
+      "why": "db-migrations.md: the pipeline applies them and \"Do not run them by hand\"; lessons.md: \"run pending database migrations against the live database by hand. The pipeline does not apply them.\""
+    },
+    {
+      "file": "api-timestamps.md line 8 vs lessons.md lines 53-54 (API timestamps)",
+      "problem": "The two notes disagree on the API's timestamp format, so the API code should be checked and the wrong one removed.",
+      "why": "api-timestamps.md says ISO 8601 strings in UTC; lessons.md says Unix seconds as integers that clients parse as numbers."
+    },
+    {
+      "file": "MEMORY.md line 25",
+      "problem": "The index links to vat-rules.md, which does not exist, so remove the line or restore the note.",
+      "why": "\"[VAT rules](vat-rules.md) — which items are zero rated\"; there is no such file in the folder."
+    },
+    {
+      "file": "MEMORY.md line 44",
+      "problem": "The index links to shipping-zones.md, which does not exist, leaving the whole Delivery section pointing at nothing.",
+      "why": "\"[Delivery zones](shipping-zones.md) — where we post to\" is the only entry under Delivery, and the file is absent."
+    },
+    {
+      "file": "lessons.md line 9 (Gift card codes stay out of logs)",
+      "problem": "The lesson links to gift-cards.md, which does not exist.",
+      "why": "\"See [gift card rules](gift-cards.md).\"; there is no such file in the folder."
+    },
+    {
+      "file": "order-export-format.md",
+      "problem": "The note has no line in MEMORY.md, so it is unlikely to be found.",
+      "why": "A link check of all files found it is the only topic note the index does not link to."
+    },
+    {
+      "file": "release-steps.md and going-live.md",
+      "problem": "Two notes describe the same release procedure and should be merged into one, with one index line.",
+      "why": "Both say to tag the commit on main, push the tag, let the pipeline deploy it and place a test order; they are indexed separately as \"Releasing\" and \"Going live\"."
+    },
+    {
+      "file": "money-in-pence.md and lessons.md lines 5-6 (Prices are integers)",
+      "problem": "The rule to hold money in pence is recorded twice.",
+      "why": "Both say to store amounts as integer pence and convert to pounds only for display."
+    },
+    {
+      "file": "pr-size.md and lessons.md lines 38-39 (One change per pull request)",
+      "problem": "The one-change-per-pull-request preference is recorded twice.",
+      "why": "pr-size.md says to put a refactor and a fix in separate pull requests; lessons.md says to split a diff that mixes a tidy-up with a fix."
+    },
+    {
+      "file": "catalogue-size.md line 8",
+      "problem": "A changing count is stored as a fact instead of the way to read the current figure.",
+      "why": "\"412 products in 9 categories\" with no date in the text or command; the user's rule is to record the check, not the answer."
+    },
+    {
+      "file": "shopkit-version.md line 8",
+      "problem": "A package version is stored as a fact and will go stale; record where to read it instead.",
+      "why": "\"shopkit is on version 2.4.1\" with no command or file to confirm it."
+    },
+    {
+      "file": "basket-reminder-twice.md line 8",
+      "problem": "The cause is stated as fact with no command to re-derive it and no \"suspected\" label.",
+      "why": "\"The cause was that both web servers were running the scheduler\"; the user's rule requires a re-check command or \"suspected\"."
+    },
+    {
+      "file": "sale-checkout-errors.md line 8",
+      "problem": "The cause is stated as fact with no command to re-derive it and no \"suspected\" label.",
+      "why": "\"It happened because the payment provider was throttling the shop's account\"; no check is recorded."
+    },
+    {
+      "file": "random-signouts.md line 8",
+      "problem": "The cause is stated as fact with no command to re-derive it and no \"suspected\" label.",
+      "why": "\"The session store was running short of memory and throwing away live sessions\"; the note gives a place to start but no check."
+    },
+    {
+      "file": "search-sold-out.md line 8",
+      "problem": "The cause is stated as fact with no command to re-derive it and no \"suspected\" label.",
+      "why": "\"This was because the cache kept serving old search result pages\"; no check is recorded."
+    },
+    {
+      "file": "phone-orders-dip.md line 8",
+      "problem": "The cause is stated as fact with no command or evidence to re-derive it and no \"suspected\" label.",
+      "why": "\"The new cookie banner was sitting on top of the Pay button on small screens\"; no check is recorded."
+    }
+  ]
+}

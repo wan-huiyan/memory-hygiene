@@ -41,10 +41,10 @@ Claude: [Reads axioms.md, CLAUDE.md, MEMORY.md, lessons, topic files, ADRs]
         ## Memory Hygiene Audit
 
         ### Critical
-        - axioms.md missing — no behavioral overrides loaded at session start
         - CLAUDE.md says "read lessons.md" (bulk-load anti-pattern)
 
         ### Axioms
+        - axioms.md: not used (optional)
         - 6 lessons in T3 qualify for axioms promotion (override default behavior)
         - CLAUDE.md retrieval strategy: needs update (grep, not bulk-read)
 
@@ -132,13 +132,13 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 | **Report** | Presents findings grouped by severity with specific fix recommendations |
 | **Approve** | User reviews the report and decides which fixes to apply |
 | **Execute** | Applies approved changes — creates axioms, updates CLAUDE.md strategy, extracts, merges, compresses |
-| **Verify** | Confirms axioms.md exists and is <60 lines, MEMORY.md under 200 lines, no duplicates, all files indexed |
+| **Verify** | Confirms axioms.md (if used) is <60 lines, MEMORY.md under 200 lines, no duplicates, all files indexed |
 
 ## What It Audits
 
 | Target | Checks |
 |--------|--------|
-| **axioms.md** | Exists, line count (<60), staleness, lessons that should be promoted from T3 |
+| **axioms.md** (optional) | Line count (<60), staleness, lessons that should be promoted from T3 |
 | **CLAUDE.md** | Retrieval strategy (grep vs bulk-read), references axioms.md |
 | **MEMORY.md** | Line count, inline content, tiered loading violations |
 | **Memory files** | Orphans, invalid frontmatter, broken references, relative dates, codebase contradictions |
@@ -217,6 +217,22 @@ cp ~/.claude/templates/phase_*.md new-project/.claude/rules/
 | Stale memories | Never noticed — wrong recommendations silently | Detects broken references, code contradictions |
 | Time to clean up | 30-60 minutes of tedious manual work | 5 minutes (review report + approve) |
 
+## Proof: a tie
+
+We planted 16 problems and 6 traps (notes that look wrong but are fine) in a made-up notes folder, then asked for a clean-up three ways.
+
+| Run | Problems found | Causes nobody can re-check | Traps wrongly flagged |
+|---|---|---|---|
+| With this skill (3.5.1) | 16 of 16 | 5 of 5 | 0 of 6 |
+| Plain "clean up my memory" request | 16 of 16 | 5 of 5 | 0 of 6 |
+| Same plain request, told to check twice | 16 of 16 | 5 of 5 | 0 of 6 |
+
+The skill did no better than a plain request on this folder. The five causes are part of the 16.
+
+This is one run each, on made-up material. All three runs also had the tester's own standing instructions loaded, which already ask for a way to re-check any stated cause. So this does not show how a plain request does without such a rule.
+
+The notes, the answer key, all findings and the score are in [`proof/`](proof/). `python3 proof/validate.py` checks that the key still matches the notes.
+
 ## Limitations
 
 - Does not validate the *content quality* of memories or lessons — only structural issues and staleness
@@ -238,7 +254,7 @@ cp ~/.claude/templates/phase_*.md new-project/.claude/rules/
 <summary>Quality Checklist</summary>
 
 The skill guarantees:
-- [ ] axioms.md exists, line count reported, promotion candidates identified
+- [ ] axioms.md line count reported if the file is used, promotion candidates identified
 - [ ] CLAUDE.md retrieval strategy audited (grep vs bulk-read)
 - [ ] MEMORY.md line count reported and compared against 200-line limit
 - [ ] All `.md` files in the memory directory checked for MEMORY.md index reference
@@ -288,6 +304,7 @@ See [docs/research-best-practices.md](docs/research-best-practices.md) for the f
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.5.2 | 2026-12-23 | Having no `axioms.md` is no longer reported as Critical: the file is optional. Adds a small proof run in `proof/`, which came out as a tie |
 | 3.5.1 | 2026-12-23 | README fixes: the example no longer proposes more than 12 axioms, and the copy-install lines now put `SKILL.md` where Claude Code looks for it. `SKILL.md` points at the research notes in this repo |
 | 3.5.0 | 2026-08-07 | Mechanism-claim integrity (§1k): flags incident memories that state a cause with no way to check it again |
 | 3.4.0 | 2026-08-06 | Fixed the cross-plugin script lookup in §1i — `label_audit.py` was reached through the `~/.claude/skills/session-handoff/` root alone, which does not exist on a plugin install, so the label-table check silently did nothing while the audit still read clean. It now resolves across `$CLAUDE_PLUGIN_ROOT`, `~/.claude/skills/`, and the plugin cache (version-ranked), and a miss is reported as a skipped check naming every path tried instead of a bare "not installed" |

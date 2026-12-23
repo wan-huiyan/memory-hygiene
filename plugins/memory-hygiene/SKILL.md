@@ -138,7 +138,7 @@ Classify dormant axioms as:
 - **PHASE** — Phase-specific, move to `~/.claude/templates/phase_*.md` and project `.claude/rules/`
 
 **CLAUDE.md retrieval strategy audit**: Check that the session start checklist says:
-- Load `axioms.md` (not bulk-read `lessons.md`)
+- Load `axioms.md`, if the user has one (not bulk-read `lessons.md`)
 - Read project `MEMORY.md` index
 - grep T3 archives for keywords relevant to the current task
 - grep before claiming something is impossible
@@ -379,7 +379,7 @@ Present findings as a structured audit report. Group by severity:
 - T1-repo MEMORY.md at <relative path> is N lines — truncation/missing links
 - N in-repo MEMORY.md files found (list paths; flag any under suspicious dirs)
 - N orphaned memory files not indexed in MEMORY.md
-- axioms.md missing or not referenced from CLAUDE.md session start checklist
+- axioms.md is in use but not referenced from CLAUDE.md session start checklist (having no axioms.md is not a problem: never list it here)
 - CLAUDE.md says "read lessons.md" instead of "grep lessons.md" (bulk-load anti-pattern)
 
 ### Staleness
@@ -401,7 +401,7 @@ Present findings as a structured audit report. Group by severity:
 - sessions_archive.md: N lines (suggest split if >200)
 
 ### Axioms (target: 10-12 items, Cowan cap)
-- axioms.md: exists/missing, N items (target: ≤12)
+- axioms.md: N items (target: ≤12), or "not used (optional)" if there is no such file
 - Classification: N Universal / N Role / N Phase
 - N Phase axioms that should migrate to `~/.claude/templates/phase_*.md`
 - N axioms flagged for demotion (dormant / caught by tooling / subsumable)

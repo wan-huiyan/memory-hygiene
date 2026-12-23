@@ -1,6 +1,6 @@
 {
   "name": "memory-hygiene",
-  "version": "3.5.1",
+  "version": "3.5.2",
   "private": true,
   "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory files, lessons, ADRs \u2014 plus project docs/ taxonomy hygiene",
   "scripts": {

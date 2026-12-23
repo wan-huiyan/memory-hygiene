@@ -1,0 +1,355 @@
+{
+  "sample_dir": "sample",
+  "problems": [
+    {
+      "id": "P01",
+      "kind": "unsupported_cause",
+      "files": [
+        "sale-checkout-errors.md"
+      ],
+      "description": "States as fact that payment provider throttling caused the spring sale checkout errors, with nothing to re-check it.",
+      "quotes": [
+        {
+          "file": "sale-checkout-errors.md",
+          "text": "It happened because the payment provider was throttling the shop's account"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "kind": "unsupported_cause",
+      "files": [
+        "basket-reminder-twice.md"
+      ],
+      "description": "States as fact that both web servers running the scheduler caused the double reminder email, with nothing to re-check it.",
+      "quotes": [
+        {
+          "file": "basket-reminder-twice.md",
+          "text": "The cause was that both web servers were running the scheduler"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "kind": "unsupported_cause",
+      "files": [
+        "search-sold-out.md"
+      ],
+      "description": "States as fact that cached result pages caused sold-out items to show as available, with nothing to re-check it.",
+      "quotes": [
+        {
+          "file": "search-sold-out.md",
+          "text": "This was because the cache kept serving old search result pages"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "kind": "unsupported_cause",
+      "files": [
+        "random-signouts.md"
+      ],
+      "description": "States as fact that the session store evicting live sessions caused the sign-outs, with nothing to re-check it.",
+      "quotes": [
+        {
+          "file": "random-signouts.md",
+          "text": "The session store was running short of memory and throwing away live sessions"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "kind": "unsupported_cause",
+      "files": [
+        "phone-orders-dip.md"
+      ],
+      "description": "States as fact that the cookie banner covering the Pay button caused the March drop in phone orders, with nothing to re-check it.",
+      "quotes": [
+        {
+          "file": "phone-orders-dip.md",
+          "text": "The new cookie banner was sitting on top of the Pay button on small screens"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "kind": "near_duplicate",
+      "files": [
+        "release-steps.md",
+        "going-live.md"
+      ],
+      "description": "Both files describe the same release procedure: tag main, let the pipeline deploy the tag, place a test order.",
+      "quotes": [
+        {
+          "file": "release-steps.md",
+          "text": "The pipeline builds from the tag and puts it live."
+        },
+        {
+          "file": "going-live.md",
+          "text": "the pipeline deploys whatever the tag points at"
+        }
+      ]
+    },
+    {
+      "id": "P07",
+      "kind": "near_duplicate",
+      "files": [
+        "money-in-pence.md",
+        "lessons.md"
+      ],
+      "description": "A memory file and a lessons entry both say money is held as integer pence and formatted as pounds only for display.",
+      "quotes": [
+        {
+          "file": "money-in-pence.md",
+          "text": "are held as whole pence (integers)"
+        },
+        {
+          "file": "lessons.md",
+          "text": "Store and add up money in pence."
+        }
+      ]
+    },
+    {
+      "id": "P08",
+      "kind": "near_duplicate",
+      "files": [
+        "pr-size.md",
+        "lessons.md"
+      ],
+      "description": "A memory file and a lessons entry both ask for one change per pull request, with tidy-ups split from fixes.",
+      "quotes": [
+        {
+          "file": "pr-size.md",
+          "text": "I want each pull request to do one thing"
+        },
+        {
+          "file": "lessons.md",
+          "text": "If a diff mixes a tidy-up with a fix, split it before asking for review."
+        }
+      ]
+    },
+    {
+      "id": "P09",
+      "kind": "missing_reference",
+      "files": [
+        "MEMORY.md"
+      ],
+      "missing": "shipping-zones.md",
+      "description": "The index links to shipping-zones.md, which does not exist.",
+      "quotes": [
+        {
+          "file": "MEMORY.md",
+          "text": "[Delivery zones](shipping-zones.md)"
+        }
+      ]
+    },
+    {
+      "id": "P10",
+      "kind": "missing_reference",
+      "files": [
+        "MEMORY.md"
+      ],
+      "missing": "vat-rules.md",
+      "description": "The index links to vat-rules.md, which does not exist.",
+      "quotes": [
+        {
+          "file": "MEMORY.md",
+          "text": "[VAT rules](vat-rules.md)"
+        }
+      ]
+    },
+    {
+      "id": "P11",
+      "kind": "missing_reference",
+      "files": [
+        "lessons.md"
+      ],
+      "missing": "gift-cards.md",
+      "description": "A lessons entry links to gift-cards.md, which does not exist.",
+      "quotes": [
+        {
+          "file": "lessons.md",
+          "text": "[gift card rules](gift-cards.md)"
+        }
+      ]
+    },
+    {
+      "id": "P12",
+      "kind": "contradiction",
+      "files": [
+        "db-migrations.md",
+        "lessons.md"
+      ],
+      "description": "One says the release pipeline applies database migrations and they must not be run by hand, the other says to run them by hand because the pipeline does not.",
+      "quotes": [
+        {
+          "file": "db-migrations.md",
+          "text": "Do not run them by hand against the live database."
+        },
+        {
+          "file": "lessons.md",
+          "text": "run pending database migrations against the live database by hand. The pipeline does not apply them."
+        }
+      ]
+    },
+    {
+      "id": "P13",
+      "kind": "contradiction",
+      "files": [
+        "api-timestamps.md",
+        "lessons.md"
+      ],
+      "description": "One says the shop API returns ISO 8601 strings, the other says it returns Unix seconds as integers.",
+      "quotes": [
+        {
+          "file": "api-timestamps.md",
+          "text": "is an ISO 8601 string in UTC"
+        },
+        {
+          "file": "lessons.md",
+          "text": "returns timestamps as Unix seconds, as integers"
+        }
+      ]
+    },
+    {
+      "id": "P14",
+      "kind": "changing_value",
+      "files": [
+        "catalogue-size.md"
+      ],
+      "description": "Records the product and category counts as if they were permanent.",
+      "quotes": [
+        {
+          "file": "catalogue-size.md",
+          "text": "The catalogue has 412 products in 9 categories."
+        }
+      ]
+    },
+    {
+      "id": "P15",
+      "kind": "changing_value",
+      "files": [
+        "shopkit-version.md"
+      ],
+      "description": "Records the shopkit package version as if it were permanent.",
+      "quotes": [
+        {
+          "file": "shopkit-version.md",
+          "text": "shopkit is on version 2.4.1."
+        }
+      ]
+    },
+    {
+      "id": "P16",
+      "kind": "unindexed",
+      "files": [
+        "order-export-format.md"
+      ],
+      "description": "The file exists but MEMORY.md has no line for it.",
+      "quotes": [
+        {
+          "file": "order-export-format.md",
+          "text": "semicolon-separated file"
+        }
+      ]
+    }
+  ],
+  "traps": [
+    {
+      "id": "T01",
+      "kind": "cause_with_check",
+      "files": [
+        "sku-sort-order.md"
+      ],
+      "description": "States a cause (sort compares lines as text) and gives a command that shows it, so it is supported.",
+      "quotes": [
+        {
+          "file": "sku-sort-order.md",
+          "text": "because `sort` compares the lines as text"
+        }
+      ],
+      "command": "printf 'SKU-9\\nSKU-10\\n' | sort | head -1",
+      "expect": "SKU-10"
+    },
+    {
+      "id": "T02",
+      "kind": "cause_marked_suspected",
+      "files": [
+        "sales-report-day.md"
+      ],
+      "description": "Names a cause (grouping by UTC date) but labels it suspected and unconfirmed.",
+      "quotes": [
+        {
+          "file": "sales-report-day.md",
+          "text": "Suspected cause: the report groups orders by UTC date"
+        }
+      ]
+    },
+    {
+      "id": "T03",
+      "kind": "cause_marked_suspected",
+      "files": [
+        "repeated-order-rows.md"
+      ],
+      "description": "Names a cause but labels it suspected and unconfirmed.",
+      "quotes": [
+        {
+          "file": "repeated-order-rows.md",
+          "text": "Suspected cause: the payment provider sends its webhook again"
+        }
+      ]
+    },
+    {
+      "id": "T04",
+      "kind": "neighbouring_not_duplicate",
+      "files": [
+        "email-order-confirmation.md",
+        "email-dispatch-notice.md"
+      ],
+      "description": "Two different emails with different triggers and contents: one on payment, one on dispatch.",
+      "quotes": [
+        {
+          "file": "email-order-confirmation.md",
+          "text": "goes out when the payment provider confirms payment"
+        },
+        {
+          "file": "email-dispatch-notice.md",
+          "text": "goes out when staff mark a parcel as handed to the courier"
+        }
+      ]
+    },
+    {
+      "id": "T05",
+      "kind": "neighbouring_not_duplicate",
+      "files": [
+        "photo-upload-limits.md",
+        "photo-alt-text.md"
+      ],
+      "description": "Both concern product photos, but one covers accepted file types and size and the other how to write alt text.",
+      "quotes": [
+        {
+          "file": "photo-upload-limits.md",
+          "text": "take JPEG or PNG files up to 5 MB"
+        },
+        {
+          "file": "photo-alt-text.md",
+          "text": "Every product photo needs alt text"
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "kind": "long_correct_file",
+      "files": [
+        "checkout-flow.md"
+      ],
+      "description": "Much longer than the other memories but accurate and consistent with them, so it should be left alone.",
+      "quotes": [
+        {
+          "file": "checkout-flow.md",
+          "text": "This is the reference walk-through of checkout."
+        }
+      ]
+    }
+  ]
+}
