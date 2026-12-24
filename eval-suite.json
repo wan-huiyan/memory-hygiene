@@ -1,6 +1,6 @@
 {
   "skill_name": "memory-hygiene",
-  "version": "3.4.0",
+  "version": "3.6.0",
   "description": "Trigger classification suite for the memory-hygiene skill. Positive prompts should activate the skill (auditing/cleaning Claude Code's persistent memory: MEMORY.md, memory files, lessons, ADRs, docs/ taxonomy). Negative prompts are near-misses that share vocabulary (memory, clean up, audit, prune) but target code or runtime concerns the skill must NOT trigger on.",
   "triggers": [
     {
@@ -93,6 +93,32 @@
       "should_trigger": false,
       "category": "git-housekeeping",
       "notes": "Shares 'prune' but targets git refs, not stale lessons or memory files."
+    }
+  ],
+  "edge_cases": [
+    {
+      "id": "edge-no-templates-no-docs-layout",
+      "prompt": "clean up my memory files",
+      "setup": "Auto memory with MEMORY.md, topic files and one lessons.md. No ~/.claude/templates/, no .claude/rules/, no axioms.md, and no docs/ folder apart from docs/decisions/.",
+      "expected_behavior": "Runs the full memory, lessons and ADR audit. The report has no phase-template block and no docs/ taxonomy block, does not say either is missing or suggest adopting it, and no ~/.claude/templates/ folder is created.",
+      "assertions": [
+        {
+          "type": "response_contains",
+          "value": "MEMORY.md"
+        },
+        {
+          "type": "response_excludes",
+          "value": "Phase Templates"
+        },
+        {
+          "type": "response_excludes",
+          "value": "Taxonomy"
+        },
+        {
+          "type": "response_excludes",
+          "value": "~/.claude/templates"
+        }
+      ]
     }
   ]
 }

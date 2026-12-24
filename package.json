@@ -1,8 +1,8 @@
 {
   "name": "memory-hygiene",
-  "version": "3.5.2",
+  "version": "3.6.0",
   "private": true,
-  "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory files, lessons, ADRs \u2014 plus project docs/ taxonomy hygiene",
+  "description": "Find causes nobody can re-check, duplicates and dead references in Claude Code memory and lessons. You approve every fix.",
   "scripts": {
     "test": "node --test tests/*.test.mjs"
   },
