@@ -1,7 +1,17 @@
 # memory-hygiene
 [![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/memory-hygiene)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/commits)
 
-Audit and optimize Claude Code's persistent memory system — axioms, phase templates, MEMORY.md, lessons, memory files, and ADRs — using a research-backed tiered architecture with promotion/demotion lifecycle and agency-aware staleness detection.
+For people with months of Claude Code memory notes and lessons. It checks them for:
+
+- **Causes nobody can re-check.** A note says something broke because of Y, with no command, query or file and line to confirm it, and no "suspected".
+- **Duplicates.** The same thing written twice, or two lessons with the same number.
+- **Dead references.** Notes that point to a file, function or record that is gone.
+
+It reports what it finds and changes nothing until you approve.
+
+**In its one small test, a plain "clean up my memory" request did just as well:** both found 16 of 16 planted problems and wrongly flagged none of 6 traps. One run each, on made-up notes. [Proof: a tie](#proof-a-tie).
+
+It also audits MEMORY.md size and tiering, lessons worth promoting to always-loaded rules, stale feedback notes and ADR numbering. [The full list](#what-you-get).
 
 This repo is the home of `memory-hygiene`. Changes are made here first.
 
@@ -23,7 +33,7 @@ T2:   Topic files (~50 lines each, on demand)  — per-topic context
 T3:   Archives  (unlimited, grep only)         — lessons, handoffs, sessions
 ```
 
-v3.0 adds **phase templates** (`~/.claude/templates/phase_*.md`) — reusable rule sets that auto-activate when you touch matching files. Rules that are only relevant during specific project phases (data sourcing, deliverables, code review) don't waste attention in every session — they load precisely when needed.
+v3.0 added **phase templates** (`~/.claude/templates/phase_*.md`), optional reusable rule sets that auto-activate when you touch matching files. Rules that are only relevant during specific project phases (data sourcing, deliverables, code review) don't waste attention in every session. The skill checks them only if you already have them or ask for them.
 
 Without regular maintenance, the system also accumulates: duplicate lesson numbers, orphaned memory files, stale references to renamed code, ADR numbering conflicts, and lessons that should be promoted to axioms but remain buried in archives.
 
@@ -109,12 +119,12 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 ## What You Get
 
 - **Axiom management** — classifies each axiom as Universal/Role/Phase, enforces 12-item Cowan cap, flags demotion and merge candidates
-- **Phase template system** — audits `~/.claude/templates/` and `.claude/rules/`, creates missing templates, migrates Phase axioms to path-scoped rules
+- **Phase templates (optional)** — only if you have them or ask for them: audits `~/.claude/templates/` and `.claude/rules/`, suggests missing templates and migrates Phase axioms to path-scoped rules. Creates `~/.claude/templates/` only when you ask
 - **Promotion/demotion lifecycle** — two-incident rule for promotion (Google SRE), three demotion triggers (dormant/caught by tooling/subsumable)
 - **Agency-aware staleness** — detects user work pattern from `user_role.md`; measures staleness across project portfolio (not just current project) for consultants/agency workers
 - **CLAUDE.md retrieval strategy audit** — flags "read lessons.md" as an anti-pattern, recommends grep-based retrieval
 - **Tiered loading audit** — checks content lives at the right tier (T0/T1/T1.5/T2/T3)
-- **Structured audit report** grouped by severity (critical / axioms / phase templates / tiering / staleness / duplicates / ADR best practices)
+- **Structured audit report** grouped by severity (critical / axioms / tiering / staleness / duplicates / ADR best practices, plus phase templates and the `docs/` layout when in use)
 - **MEMORY.md slimming** — extracts inline content to topic files, rewrites as a ~40-80 line index
 - **Staleness detection** — finds broken references, relative dates, codebase contradictions, conflicting lessons
 - **Session compression** — flags old verbose session files for compression, suggests archive splits
@@ -122,7 +132,7 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 - **ADR best practices** — numbering, bidirectional links, Confirmation sections, index file, gap stubs
 - **Cross-project scope review** — suggests promoting frequently-reused project lessons to global (with user approval)
 - **Writing quality gate** — three-question check before creating new memory files
-- **docs/ taxonomy audit (v3.3)** — classifies every file in a project's `docs/` against a 7-bucket canonical taxonomy (decisions, runbooks, analysis, references, reviews, handoffs, deliverables); detects loose files, duplicate folders (`handoff/` + `handoffs/`), stale candidates, and non-doc artifacts. Produces a human-reviewable audit report. Never auto-moves — `--migrate` pass generates a feature branch with `git mv` commands plus link-rewrite for PR review.
+- **docs/ taxonomy audit (v3.3, optional)** — runs only if you ask, or if three or more of its seven folders are already under `docs/` (misnamed ones count). It classifies every file in a project's `docs/` against a 7-bucket canonical taxonomy (decisions, runbooks, analysis, references, reviews, handoffs, deliverables); detects loose files, duplicate folders (`handoff/` + `handoffs/`), stale candidates, and non-doc artifacts. Produces a human-reviewable audit report. Never auto-moves — `--migrate` pass generates a feature branch with `git mv` commands plus link-rewrite for PR review.
 
 ## How It Works
 
@@ -154,7 +164,7 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 | **T0** | `axioms.md` | **≤12 items** (Cowan cap) | Every session | Universal + Role behavioral overrides |
 | **T0** | `CLAUDE.md` | ~70 lines | Every session | Workflow rules, retrieval strategy |
 | **T1** | `MEMORY.md` | ~40-80 lines (hard limit: 200 / 25KB) | Every session | One-line pointers to topic files |
-| **T1.5** | `.claude/rules/phase-*.md` | ~5 rules per file | **Auto on file match** | Phase-specific rules with `paths:` YAML frontmatter |
+| **T1.5** (optional) | `.claude/rules/phase-*.md` | ~5 rules per file | **Auto on file match** | Phase-specific rules with `paths:` YAML frontmatter |
 | **T2** | `feedback_*.md`, `reference_*.md` | ~50 lines each | On demand | Workflow reminders, key references |
 | **T3** | `lessons.md`, `sessions_archive.md`, `handoffs/` | Unlimited | **grep only** | Full history, all lessons, session logs |
 
@@ -164,7 +174,7 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 |----------|-----------|----------|---------|
 | **Universal** | Applies regardless of project or phase | `axioms.md` (always) | "Never fabricate data", "Bash PATH is stripped" |
 | **Role** | Applies to all projects for this user's role | `axioms.md` (until role changes) | "No jargon in client materials" (agency DS) |
-| **Phase** | Only relevant during specific project phases | **Phase templates** (auto on file match) | "Current-vs-planned boundary" (data sourcing) |
+| **Phase** | Only relevant during specific project phases | **Phase templates** (auto on file match) if you use them, else `lessons.md` | "Current-vs-planned boundary" (data sourcing) |
 
 ### Promotion/Demotion Lifecycle
 
@@ -174,16 +184,16 @@ lessons.md (T3, grep only)
 axioms.md (T0, ≤12 items)  ←── Promotion criteria: default wrong + silent failure + recent
     ↓ Dormant 20+ sessions OR caught by tooling OR subsumable
     ├── DEMOTE → back to lessons.md (T3)
-    └── PHASE  → ~/.claude/templates/phase_*.md → .claude/rules/ (T1.5)
+    └── PHASE  → ~/.claude/templates/phase_*.md → .claude/rules/ (T1.5), if you use templates
 ```
 
 **Capacity enforcement**: Hard cap of 12 items (Cowan 2001: 3-4 chunks × 3 items/chunk). Every new promotion past 12 requires a demotion or merge.
 
 **Agency-aware staleness**: For consultants/agency workers who cycle through projects, staleness is measured across the user's portfolio (calendar time), not within one project (session count). A rule dormant in THIS project may fire immediately in the next client engagement.
 
-### Phase Templates
+### Phase Templates (optional)
 
-Global templates at `~/.claude/templates/` — reusable across all client projects:
+A stock setup has none, and the skill does not ask you to. If you use them or ask for them, these are the global templates at `~/.claude/templates/` — reusable across all client projects:
 
 | Template | Key rules | Auto-trigger paths |
 |----------|-----------|-------------------|
@@ -208,8 +218,8 @@ cp ~/.claude/templates/phase_*.md new-project/.claude/rules/
 
 | | Without skill | With memory-hygiene |
 |---|---|---|
-| Critical lessons ignored | Buried at line 617 of 1400-line file | Promoted to axioms (≤12, always loaded) or phase templates (auto on file match) |
-| Phase-specific rules | Either always loaded (wastes attention) or demoted (gets missed) | Auto-activate via `.claude/rules/` path globs — zero attention cost when irrelevant |
+| Critical lessons ignored | Buried at line 617 of 1400-line file | Promoted to axioms (≤12, always loaded), or to phase templates if you use them |
+| Phase-specific rules | Either always loaded (wastes attention) or demoted (gets missed) | With phase templates (optional), auto-activate via `.claude/rules/` path globs — zero attention cost when irrelevant |
 | Axiom growth | Unbounded — grows until attention degrades | 12-item Cowan cap with structured promotion/demotion lifecycle |
 | Agency/multi-project | Rules dormant in one project get wrongly demoted | Staleness measured across portfolio, Phase rules preserved for next engagement |
 | CLAUDE.md strategy | "Read lessons.md" — wastes tokens, buries signal | "Load axioms, grep archives" — high-signal context |
@@ -304,6 +314,7 @@ See [docs/research-best-practices.md](docs/research-best-practices.md) for the f
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.6.0 | 2026-12-24 | Phase templates and the seven-folder `docs/` layout are optional: checked only if you ask or already have them, and `~/.claude/templates/` is no longer created unasked. The README and plugin descriptions lead with the three main checks and the tie |
 | 3.5.2 | 2026-12-23 | Having no `axioms.md` is no longer reported as Critical: the file is optional. Adds a small proof run in `proof/`, which came out as a tie |
 | 3.5.1 | 2026-12-23 | README fixes: the example no longer proposes more than 12 axioms, and the copy-install lines now put `SKILL.md` where Claude Code looks for it. `SKILL.md` points at the research notes in this repo |
 | 3.5.0 | 2026-08-07 | Mechanism-claim integrity (§1k): flags incident memories that state a cause with no way to check it again |

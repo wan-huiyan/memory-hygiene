@@ -3,9 +3,11 @@ name: memory-hygiene
 description: "Audit and clean up Claude Code's persistent memory system — MEMORY.md, memory files, lessons, and ADRs. Use this skill when: (1) the user asks to clean up, audit, or review their memory/lessons/ADRs, (2) MEMORY.md is approaching or exceeding the 200-line limit, (3) lesson files have grown large and may contain duplicates, (4) you notice ADR numbering conflicts, (5) memory files seem stale or contradicted by current code, or (6) the user says things like 'my memory is getting messy', 'clean up my lessons', 'deduplicate', 'review ADRs', 'memory audit'. Also proactively suggest running this after 10+ sessions on a project, or when MEMORY.md triggers a truncation warning."
 ---
 
-# Memory Hygiene v3.5 — Audit & Cleanup
+# Memory Hygiene v3.6 — Audit & Cleanup
 
-This skill audits Claude Code's persistent knowledge stores (axioms, MEMORY.md — both auto-memory and in-repo, memory topic files, lessons, phase templates, ADRs, and the project `docs/` taxonomy) for structural problems that degrade future session quality. It produces a structured report, gets user approval, then executes fixes.
+This skill audits Claude Code's persistent knowledge stores (axioms, MEMORY.md — both auto-memory and in-repo, memory topic files, lessons, ADRs, and, where the user uses them, phase templates and the seven-folder `docs/` layout) for structural problems that degrade future session quality. It produces a structured report, gets user approval, then executes fixes.
+
+v3.6 makes phase templates and the seven-folder `docs/` layout optional: they are checked only when the user asks for them or already has them (see "Two optional layouts").
 
 v3.5 adds **mechanism-claim integrity** (§1k). §1i catches a fabricated *label*; §1k catches a fabricated *cause*. On 2026-08-07 a memory recorded a PR that deleted 5,081 lines of four sessions' merged work and blamed *"a branch cut before those merges and never rebased"* — measured afterwards, the branch's parent WAS the newest commit on main and a rebase would have been a no-op. The memory was internally coherent, well written, about a real incident, and routed every reader to a check that PASSES. §1k flags incident memories that assert a cause with no way to re-derive it, catches the mechanism restated in `description:` and the MEMORY.md line (what recall matches on), and reports groups of memories about the same incident whose causes conflict.
 
@@ -40,6 +42,17 @@ This means bulk-loading large files (lessons.md, session archives) into context 
   - A memory file references a function/file/library that no longer exists in the codebase
 
 ## The audit-then-fix workflow
+
+### Two optional layouts
+
+Phase templates and the seven-folder `docs/` layout are this skill's own conventions. A stock setup has neither. Run their checks only when the user asks for them or already has them:
+
+| Layout | The user already has it when | What it switches on |
+|--------|------------------------------|---------------------|
+| **Phase templates** | `~/.claude/templates/phase_*.md` or the project's `.claude/rules/phase-*.md` exists | The template checks in §1b2, the Phase Templates report block, and the template fixes in Phase 4 |
+| **Seven-folder `docs/` layout** | three or more of the seven bucket folders in §1j exist under `docs/`. A misnamed form such as `handoff/`, `decision/` or `findings/` counts as the folder it stands for. `docs/decisions/` alone is ordinary ADRs, not this layout | §1j, its report block, and the taxonomy migration |
+
+When a layout is neither asked for nor present, skip what it switches on: leave its block out of the report, do not mention that it is missing, do not suggest adopting it, and create no file or folder for it. Everything else in this skill still runs in full.
 
 ### Phase 1: Discover
 
@@ -94,11 +107,11 @@ Claude Code's memory should follow a tiered architecture. The key insight (backe
 | **T0: Config** | `CLAUDE.md` | ~70 lines, always loaded | Every session start | Workflow rules, retrieval strategy |
 | **T1: Index (auto-memory)** | `~/.claude/projects/<project>/memory/MEMORY.md` | ~40-80 lines (hard limit: 200 / 25KB) | Every session start (auto-injected) | One-line pointers to topic files in auto-memory |
 | **T1-repo: Index (in-repo)** | `<project>/MEMORY.md` or `<project>/docs/MEMORY.md` (any in-repo `MEMORY.md`) | ~40-80 lines (hard limit: 200 / 25KB) | Every session that `cd`s into project; survives `CLAUDE_CONFIG_DIR` clean env | One-line pointers to in-repo topic/findings/runbook files |
-| **T1.5: Phase rules** | `.claude/rules/phase-*.md` | ~5 rules per file | **Auto-loads when matching files are touched** | Phase-specific rules with `paths:` YAML frontmatter |
+| **T1.5: Phase rules** (optional) | `.claude/rules/phase-*.md` | ~5 rules per file | **Auto-loads when matching files are touched** | Phase-specific rules with `paths:` YAML frontmatter |
 | **T2: Topic files** | feedback_*.md, reference_*.md | ~50 lines each | Loaded on demand | Workflow reminders, key references |
 | **T3: Archives** | lessons.md, sessions_archive.md, handoffs/ | Unlimited | **grep only, never bulk-read** | Full history, all lessons, session logs |
 
-**Global phase templates** live at `~/.claude/templates/phase_*.md` — reusable across projects. Copy into a project's `.claude/rules/` with `paths:` frontmatter to auto-activate.
+**Global phase templates** (optional) live at `~/.claude/templates/phase_*.md` — reusable across projects. Users who have them copy one into a project's `.claude/rules/` with `paths:` frontmatter to auto-activate it.
 
 #### Axiom classification (three categories)
 
@@ -106,7 +119,7 @@ Claude Code's memory should follow a tiered architecture. The key insight (backe
 |----------|-----------|---------------------|---------|
 | **Universal** | Applies regardless of project or phase | Yes — always | "Never fabricate data", "Bash PATH is stripped" |
 | **Role** | Applies to all projects for this user's role | Yes — until role changes | "No jargon in client materials" (agency DS) |
-| **Phase** | Only relevant during specific project phases | **No — move to phase templates** | "Current-vs-planned boundary" (data sourcing) |
+| **Phase** | Only relevant during specific project phases | **No — move to a phase template if the user uses them, otherwise to `lessons.md`** | "Current-vs-planned boundary" (data sourcing) |
 
 #### Axiom promotion criteria (ALL three must hold)
 
@@ -135,7 +148,7 @@ When auditing axiom staleness, detect the user's work pattern from `user_role.md
 Classify dormant axioms as:
 - **KEEP** — Universal or Role, still relevant
 - **DEMOTE** — Truly irrelevant, move to T3 lessons.md
-- **PHASE** — Phase-specific, move to `~/.claude/templates/phase_*.md` and project `.claude/rules/`
+- **PHASE** — Phase-specific: move to `~/.claude/templates/phase_*.md` and project `.claude/rules/` if the user uses phase templates, otherwise to `lessons.md`
 
 **CLAUDE.md retrieval strategy audit**: Check that the session start checklist says:
 - Load `axioms.md`, if the user has one (not bulk-read `lessons.md`)
@@ -154,14 +167,17 @@ Flag content at the wrong tier:
 
 #### 1b2. Phase templates and path-scoped rules
 
-Check for the existence and correctness of phase-specific rules:
+**Always** (these need no templates):
 
-1. **Global templates**: Glob `~/.claude/templates/phase_*.md`. List available templates.
-2. **Project path-scoped rules**: Glob `.claude/rules/phase-*.md` (or `.claude/rules/*.md` with `paths:` frontmatter). For each:
-   - Does the `paths:` glob actually match files in the current project? (dead globs = unused rules)
-   - Is the content consistent with the global template it was copied from?
-3. **Axiom-to-template migration candidates**: For each axiom in `axioms.md`, classify as Universal/Role/Phase. Flag Phase axioms for migration to templates.
-4. **Axiom capacity check**: Count items in `axioms.md`. If >12, flag as over Cowan cap and identify merge/demotion candidates.
+1. **Path-scoped rules**: Glob `.claude/rules/phase-*.md` (or `.claude/rules/*.md` with `paths:` frontmatter). For each one found, does the `paths:` glob actually match files in the current project? (dead globs = unused rules)
+2. **Axiom classification**: If `axioms.md` exists, classify each axiom as Universal/Role/Phase.
+3. **Axiom capacity check**: Count items in `axioms.md`. If >12, flag as over Cowan cap and identify merge/demotion candidates.
+
+**Only if the user asks for phase templates or already has them:**
+
+4. **Global templates**: Glob `~/.claude/templates/phase_*.md`. List available templates.
+5. **Template consistency**: Is each project rule consistent with the global template it was copied from?
+6. **Axiom-to-template migration candidates**: Flag Phase axioms for migration to templates.
 
 #### 1c. Memory topic files
 Glob `~/.claude/projects/<current-project>/memory/*.md` (excluding MEMORY.md and lessons.md). For each file, read the frontmatter (name, description, type). Check:
@@ -180,7 +196,7 @@ Memory files with `type: feedback` are meant to capture a rule or insight that s
 3. **Search the promotion surfaces:**
    - `~/.claude/axioms.md`
    - `~/.claude/lessons.md` and `~/.claude/projects/<project>/memory/lessons.md`
-   - `~/.claude/templates/phase_*.md` and the project's `.claude/rules/*.md`
+   - `~/.claude/templates/phase_*.md` and the project's `.claude/rules/*.md`, where they exist
 4. **Classify:**
 
 | Status | Criterion | Action |
@@ -331,6 +347,8 @@ the same allowlist-plus-correction shape §1i uses for retired labels.
 
 #### 1j. Project `docs/` taxonomy audit (NEW in v3.3)
 
+**Optional.** Run this only if the user asks about the `docs/` layout or already has it: three or more of the seven bucket folders below exist under `docs/`, counting a misnamed form (`handoff/`, `decision/`, `findings/`) as the folder it stands for. Otherwise skip the whole section (see "Two optional layouts").
+
 **Why.** `session-handoff` dispatches output across a canonical 7-bucket `docs/` taxonomy. Without a periodic audit, projects accumulate loose files at `docs/*`, non-canonical subdirs, or singular/plural duplicates (`handoff/` + `handoffs/`). This sub-check is the source-of-truth definition that `session-handoff` references.
 
 **The canonical 7 buckets:**
@@ -369,7 +387,7 @@ Keeping this taxonomy aligned with `session-handoff`'s dispatch means a session'
 
 ### Phase 2: Report
 
-Present findings as a structured audit report. Group by severity:
+Present findings as a structured audit report. Group by severity. Include a block marked `[optional]` only when its layout is in use (see "Two optional layouts"), and drop the marker. Otherwise leave the whole block out: no "0 found", no "missing".
 
 ```
 ## Memory Hygiene Audit
@@ -403,14 +421,17 @@ Present findings as a structured audit report. Group by severity:
 ### Axioms (target: 10-12 items, Cowan cap)
 - axioms.md: N items (target: ≤12), or "not used (optional)" if there is no such file
 - Classification: N Universal / N Role / N Phase
-- N Phase axioms that should migrate to `~/.claude/templates/phase_*.md`
+- N Phase axioms to move out (to a phase template if the user uses them, otherwise `lessons.md`)
 - N axioms flagged for demotion (dormant / caught by tooling / subsumable)
 - N merge candidates to reach capacity cap
 - CLAUDE.md retrieval strategy: correct/needs update
 
-### Phase Templates
-- `~/.claude/templates/`: N template files found
+### Path-Scoped Rules (only if `.claude/rules/` has any)
 - `.claude/rules/`: N path-scoped rule files, N with dead `paths:` globs
+
+### Phase Templates [optional]
+- `~/.claude/templates/`: N template files found
+- N project rules that differ from the template they were copied from
 - N axioms that should be Phase templates instead of always-loaded
 - Suggestion: create missing templates for common project phases
 
@@ -436,7 +457,7 @@ Present findings as a structured audit report. Group by severity:
 - N whose `description:` / MEMORY.md line states a different or stale cause than the body
 - N groups of memories about the same incident whose mechanisms conflict (list the group)
 
-### Project `docs/` Taxonomy (§1j)
+### Project `docs/` Taxonomy (§1j) [optional]
 - N loose files at `docs/*` (list)
 - N non-canonical subdirs (list with suggested target bucket)
 - N plural/singular duplicates
@@ -496,14 +517,17 @@ Apply approved changes. For each fix type:
 
 **Axiom management:**
 - For items classified as DEMOTE: move to `lessons.md` (T3), update search keywords, remove from `axioms.md`
-- For items classified as PHASE: move to `~/.claude/templates/phase_*.md` (create template if it doesn't exist), add to project `.claude/rules/` with appropriate `paths:` glob, remove from `axioms.md`
+- For items classified as PHASE, if the user uses phase templates or asks for them: move to `~/.claude/templates/phase_*.md` (create the template file if it is missing), add to project `.claude/rules/` with appropriate `paths:` glob, remove from `axioms.md`
+- For items classified as PHASE otherwise: move to `lessons.md`, or to a project rule if the user wants one
 - For merge candidates: combine related axioms into a single more general rule, preserving the key insight from each
-- After changes: verify axiom count is ≤12, verify all Phase items have matching path-scoped rules
+- After changes: verify axiom count is ≤12 and, if phase templates are in use, that all Phase items have matching path-scoped rules
 
-**Phase template management:**
-- If `~/.claude/templates/` doesn't exist: create it and populate with standard phase templates (onboarding, data sourcing, analysis, deliverables, code review)
-- If project `.claude/rules/` is empty: suggest copying relevant templates with `paths:` frontmatter matching the project's directory structure
+**Path-scoped rules:**
 - If path-scoped rules have dead globs (no matching files): update globs or suggest removal
+
+**Phase template management** (only if the user asks for phase templates or already has them):
+- If the user asks for templates and `~/.claude/templates/` doesn't exist: create it and populate with standard phase templates (onboarding, data sourcing, analysis, deliverables, code review)
+- If project `.claude/rules/` is empty: suggest copying relevant templates with `paths:` frontmatter matching the project's directory structure
 - For new projects: suggest `@import` of the most relevant phase template in project CLAUDE.md
 
 **Label-table tagging (§1i):**
@@ -512,7 +536,7 @@ Apply approved changes. For each fix type:
 - If unverifiable: add `[HYPOTHESIS]` so downstream sessions know to re-probe.
 - Never auto-tag — tagging a guess as `verified` is worse than leaving it untagged.
 
-**Taxonomy migration (§1j):**
+**Taxonomy migration (§1j)** (only when that audit ran):
 - Surface the proposed move plan (from `--migrate` dry-run). Execute moves with `git mv` so history is preserved. Run one bucket at a time.
 - After each move, run `doc-freshness-reverse-lint` on the migration commit to catch references in handoff docs, plans, or skills that hard-code the old path.
 - Verify `session-handoff` would dispatch the same content to the new location (the canonical taxonomy is defined in §1j).

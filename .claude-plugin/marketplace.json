@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "wan-huiyan-memory-hygiene",
-  "description": "Single-plugin marketplace for memory-hygiene \u2014 Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory files, lessons, ADRs \u2014 plus project docs/ taxonomy hygiene",
+  "description": "Single-plugin marketplace for memory-hygiene \u2014 Find causes nobody can re-check, duplicates and dead references in Claude Code memory and lessons. You approve every fix.",
   "owner": {
     "name": "wan-huiyan"
   },
@@ -9,8 +9,8 @@
     {
       "name": "memory-hygiene",
       "source": "./plugins/memory-hygiene",
-      "description": "Audit and clean up Claude Code's persistent memory system \u2014 MEMORY.md, memory files, lessons, ADRs \u2014 plus project docs/ taxonomy hygiene",
-      "version": "3.5.2"
+      "description": "Find causes nobody can re-check, duplicates and dead references in Claude Code memory and lessons. You approve every fix.",
+      "version": "3.6.0"
     }
   ]
 }
