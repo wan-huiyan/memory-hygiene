@@ -50,7 +50,7 @@ Phase templates and the seven-folder `docs/` layout are this skill's own convent
 | Layout | The user already has it when | What it switches on |
 |--------|------------------------------|---------------------|
 | **Phase templates** | `~/.claude/templates/phase_*.md` or the project's `.claude/rules/phase-*.md` exists | The template checks in §1b2, the Phase Templates report block, and the template fixes in Phase 4 |
-| **Seven-folder `docs/` layout** | three or more of the seven bucket folders in §1j exist under `docs/` (`docs/decisions/` alone is ordinary ADRs, not this layout) | §1j, its report block, and the taxonomy migration |
+| **Seven-folder `docs/` layout** | three or more of the seven bucket folders in §1j exist under `docs/`. A misnamed form such as `handoff/`, `decision/` or `findings/` counts as the folder it stands for. `docs/decisions/` alone is ordinary ADRs, not this layout | §1j, its report block, and the taxonomy migration |
 
 When a layout is neither asked for nor present, skip what it switches on: leave its block out of the report, do not mention that it is missing, do not suggest adopting it, and create no file or folder for it. Everything else in this skill still runs in full.
 
@@ -347,7 +347,7 @@ the same allowlist-plus-correction shape §1i uses for retired labels.
 
 #### 1j. Project `docs/` taxonomy audit (NEW in v3.3)
 
-**Optional.** Run this only if the user asks about the `docs/` layout or already has it: three or more of the seven bucket folders below exist under `docs/`. Otherwise skip the whole section (see "Two optional layouts").
+**Optional.** Run this only if the user asks about the `docs/` layout or already has it: three or more of the seven bucket folders below exist under `docs/`, counting a misnamed form (`handoff/`, `decision/`, `findings/`) as the folder it stands for. Otherwise skip the whole section (see "Two optional layouts").
 
 **Why.** `session-handoff` dispatches output across a canonical 7-bucket `docs/` taxonomy. Without a periodic audit, projects accumulate loose files at `docs/*`, non-canonical subdirs, or singular/plural duplicates (`handoff/` + `handoffs/`). This sub-check is the source-of-truth definition that `session-handoff` references.
 

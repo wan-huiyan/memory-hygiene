@@ -132,7 +132,7 @@ mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/
 - **ADR best practices** — numbering, bidirectional links, Confirmation sections, index file, gap stubs
 - **Cross-project scope review** — suggests promoting frequently-reused project lessons to global (with user approval)
 - **Writing quality gate** — three-question check before creating new memory files
-- **docs/ taxonomy audit (v3.3, optional)** — runs only if you ask, or if three or more of its seven folders are already under `docs/`. It classifies every file in a project's `docs/` against a 7-bucket canonical taxonomy (decisions, runbooks, analysis, references, reviews, handoffs, deliverables); detects loose files, duplicate folders (`handoff/` + `handoffs/`), stale candidates, and non-doc artifacts. Produces a human-reviewable audit report. Never auto-moves — `--migrate` pass generates a feature branch with `git mv` commands plus link-rewrite for PR review.
+- **docs/ taxonomy audit (v3.3, optional)** — runs only if you ask, or if three or more of its seven folders are already under `docs/` (misnamed ones count). It classifies every file in a project's `docs/` against a 7-bucket canonical taxonomy (decisions, runbooks, analysis, references, reviews, handoffs, deliverables); detects loose files, duplicate folders (`handoff/` + `handoffs/`), stale candidates, and non-doc artifacts. Produces a human-reviewable audit report. Never auto-moves — `--migrate` pass generates a feature branch with `git mv` commands plus link-rewrite for PR review.
 
 ## How It Works
 

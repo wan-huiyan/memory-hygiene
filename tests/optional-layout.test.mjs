@@ -33,6 +33,9 @@ test("both layouts run only when asked for or already present", () => {
   assert.match(gate, /Phase templates/);
   assert.match(gate, /three or more of the seven/);
   assert.match(gate, /do not mention that it is missing/);
+  // a drifted layout must still be audited, or the check never sees the drift
+  assert.match(gate, /misnamed form/);
+  assert.match(section("#### 1j."), /misnamed form/);
   assert.match(section("#### 1j."), /\*\*Optional\.\*\*/);
 });
 
