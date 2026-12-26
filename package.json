@@ -1,6 +1,6 @@
 {
   "name": "memory-hygiene",
-  "version": "3.6.0",
+  "version": "3.6.1",
   "private": true,
   "description": "Find causes nobody can re-check, duplicates and dead references in Claude Code memory and lessons. You approve every fix.",
   "scripts": {

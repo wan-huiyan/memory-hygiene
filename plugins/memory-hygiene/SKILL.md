@@ -25,8 +25,8 @@ v3.0 added phase template management, three-category axiom classification (Unive
 
 Claude Code loads MEMORY.md and CLAUDE.md at the start of every conversation. Two failure modes degrade session quality:
 
-1. **Truncation**: MEMORY.md exceeding ~200 lines / 25KB is silently truncated — context lost without warning.
-2. **Lost in the Middle** (Liu et al. 2024): Even within the context window, LLMs show ~20pp accuracy degradation for information positioned in the middle of long contexts due to U-shaped positional attention bias. A critical lesson at line 617 of a 1400-line file is effectively invisible — not because it was truncated, but because attention drops off.
+1. **Truncation**: at session start Claude Code loads only the first 200 lines or 25KB of MEMORY.md, whichever comes first; the rest is not loaded. When Claude itself writes an index over the limit, the write succeeds and Claude Code returns an error that tells it to shorten the index ([docs](https://code.claude.com/docs/en/memory)). The docs describe that error only for Claude's own writes, so count the lines yourself.
+2. **Lost in the Middle** (Liu et al. 2024): even within the context window, models use information in the middle of a long text less well than information at its start or end. In the paper, GPT-3.5-Turbo's accuracy on multi-document questions "can drop by more than 20%"; newer models were not in that test. So a critical lesson at line 617 of a 1400-line file is easy to miss, even when all of it was loaded.
 
 This means bulk-loading large files (lessons.md, session archives) into context is worse than useless — it wastes tokens AND buries the important rules. The solution is a tiered architecture where only high-signal behavioral overrides occupy always-loaded context, and everything else is retrieved on demand via grep.
 
@@ -99,7 +99,7 @@ The in-repo MEMORY.md is a distinct tier because it lives with the code, is vers
 
 #### 1b. Tiered loading check
 
-Claude Code's memory should follow a tiered architecture. The key insight (backed by Liu et al. 2024 "Lost in the Middle") is that bulk-loading large files into context is counterproductive — information in the middle of long contexts is effectively ignored even when not truncated. Check that content lives at the right tier:
+Claude Code's memory should follow a tiered architecture. The key insight (backed by Liu et al. 2024 "Lost in the Middle") is that bulk-loading large files into context is counterproductive — information in the middle of long contexts is used less well even when not truncated. Check that content lives at the right tier:
 
 | Tier | What | Budget | Loaded when | Contains |
 |------|------|--------|-------------|----------|
