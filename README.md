@@ -1,43 +1,51 @@
-# memory-hygiene
-[![GitHub release](https://img.shields.io/github/v/release/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/releases) [![Claude Code](https://img.shields.io/badge/Claude_Code-skill-orange)](https://claude.com/claude-code) [![license](https://img.shields.io/github/license/wan-huiyan/memory-hygiene)](LICENSE) [![last commit](https://img.shields.io/github/last-commit/wan-huiyan/memory-hygiene)](https://github.com/wan-huiyan/memory-hygiene/commits)
+<h1 align="center"><img src="docs/readme/banner.svg" width="100%" alt="memory-hygiene"/></h1>
 
-For people with months of Claude Code memory notes and lessons. It checks them for:
+<p align="center">
+  <img src="docs/readme/how-it-works.svg" width="720" alt="A small film. A hamster stands beside a growing pile of notes for Claude. It puts on glasses and takes out a magnifier. One note says an email went out twice because both web servers ran the scheduler, with no way to check that. Two notes, release-steps and going-live, say the same thing. A line in MEMORY.md points to vat-rules.md, a file that is gone. The hamster shows a list of three changes and waits. Someone says yes, please. Then the cause is marked as suspected, the two notes are one, every line leads to a note, and the pile is straight."/>
+  <br/><sub>The shop is made up; its notes are from <a href="#proof-a-tie">the test below</a>, shortened. In that test a plain "clean up my memory" request did just as well. The test stopped at the list; the repairs at the end show what the skill is told to do.</sub>
+</p>
 
-- **Causes nobody can re-check.** A note says something broke because of Y, with no command, query or file and line to confirm it, and no "suspected".
+<p align="center">
+  <a href="https://github.com/wan-huiyan/memory-hygiene/releases"><img src="https://img.shields.io/github/v/release/wan-huiyan/memory-hygiene" alt="GitHub release"/></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/wan-huiyan/memory-hygiene" alt="license"/></a>
+  <a href="https://github.com/wan-huiyan/memory-hygiene/commits"><img src="https://img.shields.io/github/last-commit/wan-huiyan/memory-hygiene" alt="last commit"/></a>
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/Claude_Code-skill-orange" alt="Claude Code skill"/></a>
+</p>
+
+> **For people with months of Claude Code memory notes and lessons: a check-up that lists what is wrong and changes nothing until you approve.**
+
+It checks them for:
+
+- **Causes nobody can re-check.** A note says something broke because of Y. It gives no command, query or line of code to confirm that, and does not say "suspected".
 - **Duplicates.** The same thing written twice, or two lessons with the same number.
 - **Dead references.** Notes that point to a file, function or record that is gone.
 
-It reports what it finds and changes nothing until you approve.
+**In its one small test, a plain "clean up my memory" request did just as well:** both found 16 of 16 planted problems, and neither flagged any of the 6 traps (notes that look wrong but are fine). One run each, on made-up notes. [Proof: a tie](#proof-a-tie).
 
-**In its one small test, a plain "clean up my memory" request did just as well:** both found 16 of 16 planted problems and wrongly flagged none of 6 traps. One run each, on made-up notes. [Proof: a tie](#proof-a-tie).
-
-It also audits MEMORY.md size and tiering, lessons worth promoting to always-loaded rules, stale feedback notes and ADR numbering. [The full list](#what-you-get).
-
-This repo is the home of `memory-hygiene`. Changes are made here first.
+It also looks at the size of `MEMORY.md`, stale feedback notes, lessons worth loading every time and the numbering of decision records (ADRs). [The full list](#what-it-audits).
 
 ## The Problem
 
-Claude Code's memory system has two failure modes that compound over time:
+At the start of a session Claude Code loads only the first 200 lines or 25KB of `MEMORY.md`, whichever comes first ([Claude Code docs](https://code.claude.com/docs/en/memory)). Loading everything is no cure: models make worse use of the middle of a long text than of its start and end ([Liu et al. 2023](https://arxiv.org/abs/2307.03172)).
 
-1. **Truncation**: MEMORY.md exceeding ~200 lines is silently truncated — context lost without warning.
-2. **Lost in the Middle**: Even within the context window, LLMs show >30% accuracy degradation for information in the middle of long contexts ([Liu et al. 2023](https://arxiv.org/abs/2307.03172)). A critical lesson at line 617 of a 1400-line file is effectively invisible.
+Without maintenance the notes also collect duplicate lesson numbers, files missing from the index, references to renamed code, ADR numbers used twice, and important lessons buried in an archive.
 
-This means **bulk-loading large files into context is counterproductive** — it wastes tokens AND buries the important rules. The solution is a tiered architecture:
-
-```
-T0:   Axioms    (≤12 items, always loaded)     — Universal + Role behavioral overrides
-T0:   CLAUDE.md (~70 lines, always loaded)     — workflow rules, retrieval strategy
-T1:   MEMORY.md (~40-80 lines, always loaded)  — index pointers
-T1.5: .claude/rules/ (auto on file match)      — phase-specific rules with paths: globs
-T2:   Topic files (~50 lines each, on demand)  — per-topic context
-T3:   Archives  (unlimited, grep only)         — lessons, handoffs, sessions
-```
-
-v3.0 added **phase templates** (`~/.claude/templates/phase_*.md`), optional reusable rule sets that auto-activate when you touch matching files. Rules that are only relevant during specific project phases (data sourcing, deliverables, code review) don't waste attention in every session. The skill checks them only if you already have them or ask for them.
-
-Without regular maintenance, the system also accumulates: duplicate lesson numbers, orphaned memory files, stale references to renamed code, ADR numbering conflicts, and lessons that should be promoted to axioms but remain buried in archives.
+<img src="docs/readme/ducks-in-a-row.svg" width="100%" alt=""/>
 
 ## Quick Start
+
+[Install it](#installation), then say "run a memory audit" or "clean up my lessons". You get a list like this. These are three of the 16 findings version 3.5.1 gave in [the test](#proof-a-tie), word for word:
+
+| Note | What it said |
+|---|---|
+| `basket-reminder-twice.md` | The cause of the double email is stated as fact with no way to re-check it and no hedge, so add a check or mark it as suspected. |
+| `release-steps.md` and `going-live.md` | Two notes describe the same release procedure, so merge them into one and keep a single MEMORY.md line. |
+| `MEMORY.md:25` | The "VAT rules" entry links to a file that does not exist, so remove the entry or restore the note. |
+
+You say which fixes to make. It makes those, then checks the notes again.
+
+<details>
+<summary>A longer example, made up: a lessons file of 1,400 lines</summary>
 
 This is an illustration of the flow, not a recorded run.
 
@@ -82,6 +90,8 @@ Claude: [Creates axioms.md, updates CLAUDE.md, fixes duplicates, verifies]
         to grep-not-read strategy. No duplicate lesson numbers remain.
 ```
 
+</details>
+
 ## Installation
 
 **Claude Code plugin (recommended).** Run the two commands one at a time:
@@ -94,7 +104,10 @@ Claude: [Creates axioms.md, updates CLAUDE.md, fixes duplicates, verifies]
 /plugin install memory-hygiene@wan-huiyan-memory-hygiene
 ```
 
-**Or copy the skill by hand:**
+<details>
+<summary>Copy it by hand, or use it in Cursor</summary>
+
+**Copy the skill by hand:**
 
 ```bash
 git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory-hygiene
@@ -113,57 +126,82 @@ git clone --depth 1 https://github.com/wan-huiyan/memory-hygiene.git /tmp/memory
 mkdir -p ~/.cursor/skills && cp -R /tmp/memory-hygiene/plugins/memory-hygiene ~/.cursor/skills/memory-hygiene
 ```
 
-> The [claude-ecosystem-hygiene](https://github.com/wan-huiyan/claude-ecosystem-hygiene)
-> marketplace also lists `memory-hygiene`.
+</details>
 
-## What You Get
+<img src="docs/readme/ducks-in-a-row.svg" width="100%" alt=""/>
 
-- **Axiom management** — classifies each axiom as Universal/Role/Phase, enforces 12-item Cowan cap, flags demotion and merge candidates
-- **Phase templates (optional)** — only if you have them or ask for them: audits `~/.claude/templates/` and `.claude/rules/`, suggests missing templates and migrates Phase axioms to path-scoped rules. Creates `~/.claude/templates/` only when you ask
-- **Promotion/demotion lifecycle** — two-incident rule for promotion (Google SRE), three demotion triggers (dormant/caught by tooling/subsumable)
-- **Agency-aware staleness** — detects user work pattern from `user_role.md`; measures staleness across project portfolio (not just current project) for consultants/agency workers
-- **CLAUDE.md retrieval strategy audit** — flags "read lessons.md" as an anti-pattern, recommends grep-based retrieval
-- **Tiered loading audit** — checks content lives at the right tier (T0/T1/T1.5/T2/T3)
-- **Structured audit report** grouped by severity (critical / axioms / tiering / staleness / duplicates / ADR best practices, plus phase templates and the `docs/` layout when in use)
-- **MEMORY.md slimming** — extracts inline content to topic files, rewrites as a ~40-80 line index
-- **Staleness detection** — finds broken references, relative dates, codebase contradictions, conflicting lessons
-- **Session compression** — flags old verbose session files for compression, suggests archive splits
-- **Lesson deduplication** — finds number collisions within and across files, merges overlapping content
-- **ADR best practices** — numbering, bidirectional links, Confirmation sections, index file, gap stubs
-- **Cross-project scope review** — suggests promoting frequently-reused project lessons to global (with user approval)
-- **Writing quality gate** — three-question check before creating new memory files
-- **docs/ taxonomy audit (v3.3, optional)** — runs only if you ask, or if three or more of its seven folders are already under `docs/` (misnamed ones count). It classifies every file in a project's `docs/` against a 7-bucket canonical taxonomy (decisions, runbooks, analysis, references, reviews, handoffs, deliverables); detects loose files, duplicate folders (`handoff/` + `handoffs/`), stale candidates, and non-doc artifacts. Produces a human-reviewable audit report. Never auto-moves — `--migrate` pass generates a feature branch with `git mv` commands plus link-rewrite for PR review.
+<a id="comparison"></a>
+
+## Proof: a tie
+
+We planted 16 problems and 6 traps (notes that look wrong but are fine) in a made-up notes folder, then asked for a clean-up three ways.
+
+| Run | Problems found | Causes nobody can re-check | Traps wrongly flagged |
+|---|---|---|---|
+| With this skill (3.5.1) | 16 of 16 | 5 of 5 | 0 of 6 |
+| Plain "clean up my memory" request | 16 of 16 | 5 of 5 | 0 of 6 |
+| Same plain request, told to check twice | 16 of 16 | 5 of 5 | 0 of 6 |
+
+The skill did no better than a plain request on this folder. The five causes are part of the 16.
+
+This is one run each, on made-up material. All three runs also had the tester's own standing instructions loaded, which already ask for a way to re-check any stated cause. So this does not show how a plain request does without such a rule.
+
+The notes, the answer key, all findings and the score are in [`proof/`](proof/). `python3 proof/validate.py` checks that the key still matches the notes. Three findings also quoted the tester's own private instructions; those words were taken out on 23 December 2026, and nothing else in the findings was changed.
+
+<img src="docs/readme/ducks-in-a-row.svg" width="100%" alt=""/>
 
 ## How It Works
 
 | Phase | What happens |
 |-------|-------------|
-| **Discover** | Reads all persistent state in parallel: axioms.md, CLAUDE.md, MEMORY.md, topic files, lessons, ADRs. Checks tiered loading, axioms health, staleness, duplicates, ADR practices. |
-| **Report** | Presents findings grouped by severity with specific fix recommendations |
-| **Approve** | User reviews the report and decides which fixes to apply |
-| **Execute** | Applies approved changes — creates axioms, updates CLAUDE.md strategy, extracts, merges, compresses |
-| **Verify** | Confirms axioms.md (if used) is <60 lines, MEMORY.md under 200 lines, no duplicates, all files indexed |
+| **Discover** | Reads `CLAUDE.md`, `MEMORY.md`, the notes it points to, lessons, session files and ADRs, and `axioms.md` if you have one |
+| **Report** | Lists the findings by severity, each with a suggested fix |
+| **Approve** | You decide which fixes to apply |
+| **Execute** | Applies the ones you approved: merges, moves, shortens, corrects links |
+| **Verify** | Confirms `MEMORY.md` is under 200 lines, every note is indexed, no lesson or ADR number is used twice, and the fixes broke no reference |
+
+<a id="what-you-get"></a>
 
 ## What It Audits
 
+Besides the three checks at the top, it goes through each kind of file Claude Code keeps notes in.
+
+<details>
+<summary>The full list: 13 things it looks at</summary>
+
 | Target | Checks |
 |--------|--------|
-| **axioms.md** (optional) | Line count (<60), staleness, lessons that should be promoted from T3 |
-| **CLAUDE.md** | Retrieval strategy (grep vs bulk-read), references axioms.md |
-| **MEMORY.md** | Line count, inline content, tiered loading violations |
-| **Memory files** | Orphans, invalid frontmatter, broken references, relative dates, codebase contradictions |
-| **Project lessons** | Duplicate numbers, content overlap with global lessons, contradictions |
-| **Global lessons** | Duplicate numbers, content overlap with project lessons, axiom promotion candidates |
-| **Session files** | Age + size for compression, overlapping coverage, archive size |
-| **ADRs** | Duplicate numbers, internal mismatches, missing bidirectional links, missing Confirmation, index file, gap stubs |
+| **Notes that explain an incident** | A cause that nobody can re-check and that is not marked "suspected"; an index line that names a different cause from the note it points to; two notes that explain one incident differently |
+| **MEMORY.md**, Claude's own and any in the repository | Line count, content that belongs in its own file, links that lead nowhere |
+| **Memory files** | Missing from the index, invalid frontmatter, broken references, relative dates such as "last week", contradicted by the code, overlap with another note |
+| **Feedback notes** | Whether the rule has already been moved to your lessons or rules; untouched for over 30 days; contradicted by a later note |
+| **Project and global lessons** | Duplicate numbers, the same lesson in both, lessons that contradict each other, lessons worth loading in every session, lessons worth sharing across projects |
+| **CLAUDE.md** | Whether it tells Claude to read the whole lessons file instead of searching it |
+| **Session files** | Old and long ones to shorten, ones that overlap, an archive over 200 lines |
+| **ADRs** | Duplicate numbers, a number that differs from the file name, "supersedes" links that go one way only, missing Confirmation section, missing index file, gaps in the numbering |
+| **Tables of codes and their meanings** | Rows that name no source. This one needs a script from [session-handoff](https://github.com/wan-huiyan/session-handoff); without it the report says the check was skipped |
+| **`.claude/rules/`** | Rules whose `paths:` match no file in the project |
+| **axioms.md** (optional) | More than 12 items; rules to add, merge or move out |
+| **Phase templates** (optional) | Only if you have them or ask for them: project rules that differ from their template, missing templates |
+| **Seven `docs/` folders** (optional) | Only if you ask, or if three or more of the seven are already there (misnamed ones count): decisions, runbooks, analysis, references, reviews, handoffs, deliverables. It finds loose files, misnamed or doubled folders (`handoff/` and `handoffs/`) and files in the wrong folder. It proposes the moves and you approve them one at a time |
+
+Before it writes a new note it asks three things: would forgetting this cause a repeated mistake, is it something the code does not already show, and is it written down elsewhere?
+
+</details>
 
 ## The Tiered Architecture
+
+The skill sorts notes by how often Claude should load them: a few rules every time, topic files when needed, long archives only by searching. `axioms.md`, the tier names and the phase templates are its own conventions, not part of Claude Code. You can use the skill without `axioms.md` or templates.
+
+<details>
+<summary>The tiers, when a rule moves up or down, and the optional templates</summary>
 
 | Tier | File | Budget | When loaded | Contains |
 |------|------|--------|-------------|----------|
 | **T0** | `axioms.md` | **≤12 items** (Cowan cap) | Every session | Universal + Role behavioral overrides |
 | **T0** | `CLAUDE.md` | ~70 lines | Every session | Workflow rules, retrieval strategy |
 | **T1** | `MEMORY.md` | ~40-80 lines (hard limit: 200 / 25KB) | Every session | One-line pointers to topic files |
+| **T1-repo** (optional) | `MEMORY.md` in the repository itself | Same as T1 | Sessions in that repository | One-line pointers to files in the repository |
 | **T1.5** (optional) | `.claude/rules/phase-*.md` | ~5 rules per file | **Auto on file match** | Phase-specific rules with `paths:` YAML frontmatter |
 | **T2** | `feedback_*.md`, `reference_*.md` | ~50 lines each | On demand | Workflow reminders, key references |
 | **T3** | `lessons.md`, `sessions_archive.md`, `handoffs/` | Unlimited | **grep only** | Full history, all lessons, session logs |
@@ -214,34 +252,20 @@ cp ~/.claude/templates/phase_*.md new-project/.claude/rules/
 @~/.claude/templates/phase_data_sourcing.md
 ```
 
-## Comparison
+</details>
 
-| | Without skill | With memory-hygiene |
-|---|---|---|
-| Critical lessons ignored | Buried at line 617 of 1400-line file | Promoted to axioms (≤12, always loaded), or to phase templates if you use them |
-| Phase-specific rules | Either always loaded (wastes attention) or demoted (gets missed) | With phase templates (optional), auto-activate via `.claude/rules/` path globs — zero attention cost when irrelevant |
-| Axiom growth | Unbounded — grows until attention degrades | 12-item Cowan cap with structured promotion/demotion lifecycle |
-| Agency/multi-project | Rules dormant in one project get wrongly demoted | Staleness measured across portfolio, Phase rules preserved for next engagement |
-| CLAUDE.md strategy | "Read lessons.md" — wastes tokens, buries signal | "Load axioms, grep archives" — high-signal context |
-| MEMORY.md bloat | Notice truncation warning, manually restructure | Extracts content to topic files, rewrites index |
-| Stale memories | Never noticed — wrong recommendations silently | Detects broken references, code contradictions |
-| Time to clean up | 30-60 minutes of tedious manual work | 5 minutes (review report + approve) |
+## File Format Conventions
 
-## Proof: a tie
+<details>
+<summary>What the skill expects in 5 kinds of file</summary>
 
-We planted 16 problems and 6 traps (notes that look wrong but are fine) in a made-up notes folder, then asked for a clean-up three ways.
+- **axioms.md**: Short behavioral overrides grouped by theme. Each rule references the source lesson number. Target ~50 lines.
+- **MEMORY.md**: No frontmatter. One-line index entries under semantic sections. Target ~40 lines.
+- **Memory files**: YAML frontmatter with `name`, `description`, `type` (user/feedback/project/reference)
+- **Lessons**: `### N. Title` with `**Pattern:**` and `**Rule:**` sections
+- **ADRs**: `NNNN-kebab-case.md` with `# ADR-NNNN: Title`, Status/Context/Decision sections
 
-| Run | Problems found | Causes nobody can re-check | Traps wrongly flagged |
-|---|---|---|---|
-| With this skill (3.5.1) | 16 of 16 | 5 of 5 | 0 of 6 |
-| Plain "clean up my memory" request | 16 of 16 | 5 of 5 | 0 of 6 |
-| Same plain request, told to check twice | 16 of 16 | 5 of 5 | 0 of 6 |
-
-The skill did no better than a plain request on this folder. The five causes are part of the 16.
-
-This is one run each, on made-up material. All three runs also had the tester's own standing instructions loaded, which already ask for a way to re-check any stated cause. So this does not show how a plain request does without such a rule.
-
-The notes, the answer key, all findings and the score are in [`proof/`](proof/). `python3 proof/validate.py` checks that the key still matches the notes. Three findings also quoted the tester's own private instructions; those words were taken out on 23 December 2026, and nothing else in the findings was changed.
+</details>
 
 ## Limitations
 
@@ -252,42 +276,20 @@ The notes, the answer key, all findings and the score are in [`proof/`](proof/).
 - Stale memory files are flagged but never auto-deleted — user must confirm
 - Codebase contradiction detection requires package.json/requirements.txt or similar manifests
 
-## File Format Conventions
-
-- **axioms.md**: Short behavioral overrides grouped by theme. Each rule references the source lesson number. Target ~50 lines.
-- **MEMORY.md**: No frontmatter. One-line index entries under semantic sections. Target ~40 lines.
-- **Memory files**: YAML frontmatter with `name`, `description`, `type` (user/feedback/project/reference)
-- **Lessons**: `### N. Title` with `**Pattern:**` and `**Rule:**` sections
-- **ADRs**: `NNNN-kebab-case.md` with `# ADR-NNNN: Title`, Status/Context/Decision sections
-
-<details>
-<summary>Quality Checklist</summary>
-
-The skill guarantees:
-- [ ] axioms.md line count reported if the file is used, promotion candidates identified
-- [ ] CLAUDE.md retrieval strategy audited (grep vs bulk-read)
-- [ ] MEMORY.md line count reported and compared against 200-line limit
-- [ ] All `.md` files in the memory directory checked for MEMORY.md index reference
-- [ ] Tiered loading checked — content flagged if at wrong tier (T0/T1/T2/T3)
-- [ ] Staleness scan: broken references, relative dates, codebase contradictions
-- [ ] All lesson `### N.` headings extracted and checked for number collisions
-- [ ] Cross-file comparison between global and project lessons
-- [ ] Session files checked for compression candidates
-- [ ] ADR filename prefixes checked for uniqueness
-- [ ] ADR bidirectional links verified
-- [ ] ADR index file suggested when >10 ADRs
-- [ ] User approval obtained before any destructive changes
-- [ ] Post-fix verification confirming all issues resolved
-
-</details>
+<img src="docs/readme/ducks-in-a-row.svg" width="100%" alt=""/>
 
 ## Inspired By
+
+The tiers and the rules for moving a lesson up or down come from ten papers and articles; some of the checks come from seven other projects.
+
+<details>
+<summary>All 17 sources, and what each one gave</summary>
 
 ### Academic foundations (v3.0)
 
 The tiered architecture, phase templates, and promotion/demotion lifecycle are grounded in:
 
-- **Liu et al. (2024)** ["Lost in the Middle"](https://arxiv.org/abs/2307.03172) — ~20pp accuracy drop for mid-context info (TACL, Stanford/Meta AI). Motivates small T0.
+- **Liu et al. (2024)** ["Lost in the Middle"](https://arxiv.org/abs/2307.03172) — accuracy can drop by more than 20% when the answer sits in the middle of the context (GPT-3.5-Turbo, multi-document questions; TACL, Stanford/Meta AI). Motivates small T0.
 - **EMNLP 2025** ["Context Length Alone Hurts"](https://arxiv.org/abs/2510.05381) — Performance degrades even with perfect retrieval. Confirms the problem persists in 2025.
 - **Chroma (2025)** ["Context Rot"](https://research.trychroma.com/context-rot) — 18 production models all degrade with context length. Breaking point is unpredictable.
 - **Cowan (2001)** "The Magical Number 4" — Working memory is ~4 chunks → 12-item axiom cap (3 items × 4 chunks).
@@ -296,7 +298,7 @@ The tiered architecture, phase templates, and promotion/demotion lifecycle are g
 - **Lunney & Lueder (2017)** [Google SRE Postmortems](https://www.usenix.org/publications/login/spring2017/lunney) — Two-incident rule for runbook promotion; "would it recur silently?" demotion test.
 - **Fiedler et al. (2018)** [Intentional Forgetting](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2018.00051/full) — Demotion = removing retrieval cues, not deletion.
 - **Markus (2001)** "Toward a Theory of Knowledge Reuse" — Push vs pull: pure push risks overload. Pull surfaces knowledge at moment of need.
-- **Nygard (2011)** [ADRs](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) — "No one reads large documents."
+- **Nygard (2011)** [ADRs](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions) — "Nobody ever reads large documents, either."
 
 ### AI agent memory systems (v2.0)
 
@@ -308,9 +310,14 @@ The tiered architecture, phase templates, and promotion/demotion lifecycle are g
 - [MemOS](https://arxiv.org/abs/2507.03724) (Jul 2025) — Three-tier memory hierarchy formalization
 - [Zep/Graphiti](https://arxiv.org/abs/2501.13956) (Jan 2025) — Temporal knowledge graph, contradiction invalidation
 
+</details>
+
 See [docs/research-best-practices.md](docs/research-best-practices.md) for the full research synthesis and [docs/openviking-assessment.md](docs/openviking-assessment.md) for the detailed OpenViking comparison.
 
 ## Version History
+
+<details>
+<summary>12 versions, newest first</summary>
 
 | Version | Date | Changes |
 |---------|------|---------|
@@ -326,6 +333,8 @@ See [docs/research-best-practices.md](docs/research-best-practices.md) for the f
 | 2.1.0 | 2026-04-10 | Axioms tier (T0 behavioral overrides), promotion criteria, CLAUDE.md retrieval strategy audit, "Lost in the Middle" awareness, academic foundations |
 | 2.0.0 | 2026-03-31 | Tiered loading audit, session compression, staleness detection, ADR best practices, writing quality gate, cross-project scope review |
 | 1.0.0 | 2026-03-31 | Initial release — audit + fix workflow for MEMORY.md, lessons, ADRs |
+
+</details>
 
 ## License
 
