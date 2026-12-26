@@ -317,10 +317,11 @@ See [docs/research-best-practices.md](docs/research-best-practices.md) for the f
 ## Version History
 
 <details>
-<summary>12 versions, newest first</summary>
+<summary>13 versions, newest first</summary>
 
 | Version | Date | Changes |
 |---------|------|---------|
+| 3.6.1 | 2026-12-26 | Two statements in `SKILL.md` corrected against their sources: what happens to a `MEMORY.md` over the limit, and how much worse models use the middle of a long text. The checks did not change |
 | 3.6.0 | 2026-12-24 | Phase templates and the seven-folder `docs/` layout are optional: checked only if you ask or already have them, and `~/.claude/templates/` is no longer created unasked. The README and plugin descriptions lead with the three main checks and the tie |
 | 3.5.2 | 2026-12-23 | Having no `axioms.md` is no longer reported as Critical: the file is optional. Adds a small proof run in `proof/`, which came out as a tie |
 | 3.5.1 | 2026-12-23 | README fixes: the example no longer proposes more than 12 axioms, and the copy-install lines now put `SKILL.md` where Claude Code looks for it. `SKILL.md` points at the research notes in this repo |
